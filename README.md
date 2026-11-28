@@ -2,7 +2,7 @@
 
 Can an AI team turn a meeting decision into a task—and who gets the final say when it wants to delete one? In this hands-on workshop, you direct your AI coding agent to build a working **Desk Assistant** from an empty folder, test its safety boundaries, and decide whether it is worth piloting.
 
-> **No coding required.** Your coding agent writes and runs the software. You give the desk assistant everyday requests, watch how it delegates, make the approval call, and make the launch decision.
+> **No coding required.** Your coding agent builds the software and gives you a command to run in your own terminal. You give the desk assistant everyday requests, watch how it delegates, make the approval call, and make the launch decision.
 
 ## What You Will Build
 
