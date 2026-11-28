@@ -6,32 +6,6 @@ Can an AI team turn a meeting decision into a task—and who gets the final say 
 
 ## What You Will Build
 
-```text
-  You (Desk> prompt)
-         │
-         ▼
-  ┌─────────────────────────────────────────────────────────────────────┐
-  │  Planner  (Coordinator — has NO direct file tools)                  │
-  │   • Reads your request and delegates to the right specialist        │
-  └───────────────────┬─────────────────────────────┬───────────────────┘
-                      │                             │
-                      ▼                             ▼
-       ┌────────────────────────────┐   ┌───────────────────────────────┐
-       │  Notes Specialist          │   │  Task Specialist              │
-       │  • Read-only               │   │  • List & add tasks           │
-       │  • 600-char limit          │   │  • Delete task                │
-       │    (blocks hidden text)    │   │      └──► [HUMAN APPROVAL]    │
-       └──────────────┬─────────────┘   └───────────────┬───────────────┘
-                      │                                 │
-                      ▼                                 ▼
-              desk/notes.md                     desk/todo-list.md
-           (your meeting notes)                 (your to-do list)
-
-  Watched & Protected By:
-  • Langfuse Traces   → records every handoff, token count, and timing
-  • Call-Limit Guard  → stops runaway loops with a plain-English alert
-```
-
 ![Four steps from one assistant to a pilot decision](assets/phase-progression.png)
 
 ## Your Four-Step Journey
@@ -52,3 +26,5 @@ Can an AI team turn a meeting decision into a task—and who gets the final say 
 ## Start Here
 
 Open **[GUIDE.md](GUIDE.md)** beside your code editor and begin at **Before class · Set up your desk**.
+
+After your pilot decision, try an [optional advanced lab](GUIDE.md#optional-advanced-labs) on reviewing a deletion, reading in parallel, or rehearsing a rollback.

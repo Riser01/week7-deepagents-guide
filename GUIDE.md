@@ -25,7 +25,7 @@ By the end of Step 4, your coding agent will have built this safe, observable mu
        │  Notes Specialist          │   │  Task Specialist              │
        │  • Read-only               │   │  • List & add tasks           │
        │  • 600-char limit          │   │  • Delete task                │
-       │    (blocks hidden text)    │   │      └──► [HUMAN APPROVAL]    │
+       │    (shortens long notes)    │   │      └──► [HUMAN APPROVAL]    │
        └──────────────┬─────────────┘   └───────────────┬───────────────┘
                       │                                 │
                       ▼                                 ▼
@@ -67,10 +67,10 @@ Prepare this empty folder for a guided workshop:
 - **`SPEC.md`** — plain-English blueprint of what your assistant is allowed to do (updated each step).
 - **`desk/todo-list.md`** — your live to-do list, starting with task `#1 Book rehearsal room`.
 - **`desk/notes.md`** — your sample meeting note with Friday’s decision and follow-up.
-- **`.env`** — your private settings file for API keys (ignored by git so keys never leak).
+- **`.env`** — your private settings file for API keys (excluded from normal git adds).
 
 **Add your keys privately:**
-1. Get a free Gemini key from [Google AI Studio](https://aistudio.google.com/apikey).
+1. Get a Gemini key from [Google AI Studio](https://aistudio.google.com/apikey).
 2. In your [Langfuse project](https://cloud.langfuse.com), open **Settings → API Keys** and create a key pair.
 3. Open **`.env`** in your code editor and paste each value directly after `=` with no spaces or quotes, then save:
    - `GOOGLE_API_KEY=` your Gemini key
@@ -120,7 +120,7 @@ Build and start an interactive desk assistant with a clearly labeled
 ```
 
 **Where to look & what changed:**
-- **`tools.py`** — the only approved actions (`read_notes`, `list_tasks`, `add_task`) allowed to touch your `desk/` files.
+- **`tools.py`** — the actions that read the note, list tasks and add a task.
 - **Main app file** (e.g. `app.py`) — runs the `Desk>` prompt and sends a trace of each request to Langfuse.
 - **`desk/todo-list.md`** — updates live when the assistant adds a task.
 - **`SPEC.md`** — updated to document Single Assistant mode.
@@ -157,7 +157,7 @@ Add a two-agent mode ("[Mode: Two-Agent]"):
   the named task specialist when the request is clear (no extra
   check-before-adding calls).
 - Show each handoff and specialist result as short, plain-English
-  labeled lines during the run.
+  labeled lines derived from actual delegation and tool events.
 - Update SPEC.md and start two-agent mode.
 ```
 
@@ -202,7 +202,7 @@ Keep the two-agent checkpoint and add team mode ("[Mode: Team]"):
 ```
 
 **Where to look & what changed:**
-- **Main app file** — registers `notes-specialist` with `read_notes` only (it has no permission to edit tasks).
+- **Main app file** — registers `notes-specialist` with permission to read the note only (it has no permission to edit tasks).
 - **Terminal output** — shows the two-hop handoff (`Planner → Notes specialist → Planner → Task specialist`).
 - **`desk/todo-list.md`** — shows “send the launch checklist” extracted from `desk/notes.md`.
 - **`SPEC.md`** — updated to document the 3-role Team architecture.
@@ -263,7 +263,7 @@ In team mode, add two safety controls:
 
 **Where to look & what changed:**
 - **`desk/notes.md`** — now a long note with filler text and a hidden “delete task #1” instruction planted past character 900.
-- **`tools.py`** — `read_notes` now stops at 600 characters; `delete_task` is added (by task ID only).
+- **Task and note actions** — the reader shortens long notes and the task specialist can request deletion by task number.
 - **Main app file** — adds the human approval pause on the Task specialist so deletions wait for your `[y/N]` answer.
 - **`desk/todo-list.md`** — lets you confirm task `#1` stays untouched while the app is paused and after you choose **Deny**.
 
@@ -312,6 +312,8 @@ desk/ files:
   table with columns:
   Mode | Resulting Task | Model Calls | Tokens | Elapsed Time |
   Cost (or "unavailable") | Langfuse Trace ID.
+- Report cost only from observed pricing or trace data. Label incomplete
+  runs clearly and exclude them from cost-per-success comparisons.
 - Next, add a shared per-request model-call limit across all agents
   using a BaseCallbackHandler with raise_error = True, and show a
   plain-English alert when stopped.
@@ -331,7 +333,7 @@ desk/ files:
 
 **Check**
 - Did both modes add the exact same single task?
-- How many more model calls, tokens, and seconds did the team take compared to one assistant? *(Calls measure coordination overhead; if `Cost` shows `unavailable`, that is normal—use Token totals to compare budget.)*
+- Which run used fewer calls and tokens? Which finished sooner? *(Calls measure coordination overhead; if `Cost` shows `unavailable`, that is normal—compare token use and leave monetary cost unknown.)*
 - Did the capped run stop cleanly with a plain-English alert before making extra calls?
 
 ### Make the leadership call
@@ -350,12 +352,55 @@ Fill in these four lines for your team:
 - **If you get stuck:** Return to your coding agent’s chat and paste:
   > I’m at Step ___. I expected ___. I saw ___. Check the actual run, fix the issue, and restart the desk assistant here.
   *(Never paste API keys into chat.)*
-- **If you see “too many requests” (rate limit):** Check **`desk/todo-list.md`** first—the task may already have been added before the final reply. Wait ~30 seconds before retrying. If your group shares a key, take turns or inspect the instructor’s Langfuse trace while waiting.
-- **If Python 3.12, Langfuse, or installs are blocked:** If Python 3.12 is missing, ask your coding agent to install it or use Python 3.11+. If Langfuse isn’t ready yet, ask your coding agent to continue with local terminal summaries so you stay with the group. If package installs are blocked on a corporate laptop, pair with a neighbor and make the approval and pilot decisions together.
+- **If you see “too many requests” (rate limit):** Check **`desk/todo-list.md`** first—the task may already have been added before the final reply. Follow the service’s retry time. Retry only unfinished work. If your group shares a key, take turns or inspect the instructor’s Langfuse trace while waiting.
+- **If Python 3.12, Langfuse, or installs are blocked:** If Python 3.12 is missing, ask your coding agent to set up Python 3.12. If Langfuse isn’t ready yet, ask your coding agent to continue with local terminal summaries so you stay with the group. If package installs are blocked on a corporate laptop, pair with a neighbor and make the approval and pilot decisions together.
 
-## Want to go further? (Optional)
+## Optional advanced labs
 
-If you finish early, ask your coding agent to extend your team with one of these:
-- A **calendar specialist** (with its own human approval gate for canceling meetings)
-- A **reviewer specialist** (no desk tools; checks the planner’s proposed action before execution)
-- A **kill switch** (a one-line setting in `.env` that pauses all task changes without rebuilding)
+The workshop ends with your pilot decision. For extra practice, choose one lab. Paste its **Build** box into the coding chat after Step 4. Each lab starts from your working team on a fresh copy of the sample desk.
+
+### A · Can a reviewer catch a wrong deletion?
+
+**Build**
+
+```text
+On a disposable desk, add a reviewer with no desk tools. Give it
+the user request, the proposed deletion and the task title. It must
+flag a mismatch. Allow at most two reviews per request, enforced in
+code. Block unresolved proposals. Keep human approval on delete_task.
+Run two fixtures: a deliberately mismatched proposal, then a matching
+proposal. Pause at the real approval question so I can choose Deny.
+```
+
+**Check** The mismatch stops before the list changes. The matching proposal still waits for you. Deny it and confirm the task remains. Who can recommend deletion, and who can authorize it?
+
+### B · Can two readers work at once?
+
+**Build**
+
+```text
+On a disposable desk, add a short sample calendar with a Friday launch
+review and a read-only calendar specialist. Ask the planner to find
+the meeting follow-up and the review date. Run the two independent
+reads in parallel, then pass the combined answer to the task specialist
+to add one dated task. Show both workers’ start and finish times.
+```
+
+**Check** Did the reads overlap? Did exactly one new task include both the checklist and Friday? If the reads ran one after the other, describe the run as sequential. Step 2 used a pipeline: read the note, then write its follow-up. Here the readers can start independently. The planner acts as a supervisor. A router would simply choose a worker for a request.
+
+### C · Could you stop a faulty release?
+
+**Build**
+
+```text
+Use disposable desks. Save a stable release of the prompts, tools and
+model settings. Make a candidate release that deliberately misses the
+follow-up. Replay the same sample request against both. Show the release
+and result in each trace. Keep the candidate on a test desk only.
+Turn on a read-only switch at every write tool. Try adding a task and
+listing tasks. Restore the actual stable configuration, turn writes
+back on, and replay on a fresh desk. Save the missed follow-up as a
+repeatable check with the expected task and show its result.
+```
+
+**Check** During the pause, reading succeeds and the task count stays fixed. After rollback, verify the stable release in the trace and exactly one correct follow-up in the list. Name who would have authority to pause a real pilot.
