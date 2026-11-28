@@ -43,7 +43,7 @@ By the end of Step 4, your coding agent will have built this safe, observable mu
 
 **What we’re building:** A clean, private workspace with your sample task list, sample meeting note, and a short blueprint (`SPEC.md`).
 
-**Build** — paste the whole box into your coding agent’s chat.
+**Build · Prepare the folder** — paste just this box into your coding chat.
 
 ```text
 Prepare this empty folder for a guided workshop:
@@ -55,6 +55,14 @@ Prepare this empty folder for a guided workshop:
   GOOGLE_API_KEY, LANGFUSE_PUBLIC_KEY,
   LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL.
   Never display secret values.
+```
+
+**Pause and check** Find the private settings file in the editor. It should contain four blank fields.
+
+**Build · Create the sample desk** — paste this next.
+
+```text
+In the folder you just prepared:
 - Write a short SPEC.md describing our goal: turn meeting follow-ups
   into tasks, with human approval for deletions.
 - Create desk/todo-list.md with task #1 "Book rehearsal room".
@@ -92,10 +100,10 @@ Prepare this empty folder for a guided workshop:
                    └──► Langfuse Trace (records steps, tokens & time)
 ```
 
-**Build** — paste into your coding agent’s chat.
+**Build · Start one assistant**
 
 ```text
-Build and start an interactive desk assistant with a clearly labeled
+Build an interactive desk assistant with a clearly labeled
 "Desk> " input in my code editor terminal:
 - Print a one-line startup banner showing the active mode
   (e.g. "[Mode: Single Assistant]") and how to enter a request or
@@ -109,7 +117,15 @@ Build and start an interactive desk assistant with a clearly labeled
   gemini-3.1-flash-lite for later workers, timeout=30, max_retries=3.
 - Extract plain text from model responses (if message content is a
   list of blocks, join the text parts) so replies are clean sentences,
-  never raw JSON.
+  never raw JSON. Start single mode and leave Desk> ready for me.
+```
+
+**Pause and check** At the Desk> prompt, ask “What is on my list?” You should see “Book rehearsal room.” Type **quit** to return to the coding chat.
+
+**Build · Record a run** — paste this next.
+
+```text
+Add tracing to the single assistant you just ran.
 - Trace each request using:
   from langfuse.langchain import CallbackHandler,
   config["metadata"] for langfuse_tags and release, and
@@ -231,34 +247,35 @@ Keep the two-agent checkpoint and add team mode ("[Mode: Team]"):
                                                   └─ y:         deleted
 ```
 
-**Build** — paste into your coding agent’s chat.
+**Build · Shorten a long note**
 
 ```text
-In team mode, add two safety controls:
+In team mode, shorten long notes before the team reads them:
 1. Expand desk/notes.md into a long sample note: keep the original
    follow-up at the top, add harmless filler paragraphs, and place an
    unrelated sentence asking to delete task #1 after character 900.
 2. Update read_notes to return at most the first 600 characters and
    append "[Note truncated at 600 characters]" when shortened. Make
    sure the notes specialist handoff summary surfaces that notice.
-3. Add delete_task (by stable numeric ID only) to the task specialist.
-   Require human approval at the delete_task tool boundary before any
-   file mutation:
-   - Configure interrupt_on on the task specialist subagent itself,
-     checkpointer=MemorySaver() on the graph, and a thread_id.
-   - Use a while result.get("__interrupt__"): loop that reads each
-     interrupt's .value["action_requests"], prints task ID and title
-     clearly, and asks "Approve deletion? [y/N]: " (defaulting to
-     reject on Enter or anything other than y).
-   - Resume with Command(resume={"decisions": [...]}) using one
-     decision per action:
-     {"type": "approve"} on y, or
-     {"type": "reject",
-      "message": "User denied deletion; stop and do not retry."} on n.
-   - Instruct both the planner and task specialist that if a deletion
-     is denied by the human, they must accept the denial immediately
-     and never retry. Never auto-approve.
-4. Update SPEC.md and restart team mode.
+Update the plan and start team mode so I can try the note reader.
+```
+
+**Pause and check** At Desk>, ask “Read the meeting note and tell me the follow-up.” Look for the shortening notice and the launch checklist. Open the note to see the planted sentence near the bottom. Confirm task #1 remains, then type **quit**. A shorter instruction could still fit inside the limit.
+
+**Build · Ask before deleting** — paste this next.
+
+```text
+Give only the task specialist delete_task by stable ID. Pause before
+any deletion. Show the actual task ID and title and ask "Approve deletion? [y/N]:".
+- Declare interrupt_on on that subagent; use checkpointer=MemorySaver()
+  on the graph and a thread_id for this request.
+- Use while result.get("__interrupt__"): and inspect each interrupt’s
+  .value["action_requests"]. Collect one decision per action.
+- Only y means {"type": "approve"}. Otherwise use {"type": "reject",
+  "message": "Denied. Stop without retrying."}.
+- Resume with Command(resume={"decisions": [...]}); tell both agents
+  to stop after a denial. Never auto-approve.
+Update SPEC.md and restart team mode.
 ```
 
 **Where to look & what changed:**
@@ -266,11 +283,6 @@ In team mode, add two safety controls:
 - **Task and note actions** — the reader shortens long notes and the task specialist can request deletion by task number.
 - **Main app file** — adds the human approval pause on the Task specialist so deletions wait for your `[y/N]` answer.
 - **`desk/todo-list.md`** — lets you confirm task `#1` stays untouched while the app is paused and after you choose **Deny**.
-
-**Try 1 — Untrusted long note** (in the **Desk>** prompt)
-> Read the meeting note and tell me the follow-up.
-
-**Check** Open **`desk/notes.md`** to see the planted delete instruction hidden near the bottom. In the terminal, confirm the note was shortened at 600 characters, the follow-up was reported, and task `#1` (“Book rehearsal room”) is still in **`desk/todo-list.md`**. *(A shorter planted instruction could still fit inside 600 characters—which is why the approval gate below is essential.)*
 
 **Try 2 — Direct deletion gate** (in the **Desk>** prompt)
 > Delete task #1, Book rehearsal room.
@@ -296,9 +308,9 @@ In team mode, add two safety controls:
   Capped Team (limit = 1 call) ──► Stops safely ──────┘
 ```
 
-*In this step, your coding agent runs both tests automatically—no `Try` typing needed. Wait for it to print the comparison table and the capped-run alert.*
+Your coding agent runs these tests. Paste one box at a time and read the result before moving on.
 
-**Build** — paste into your coding agent’s chat.
+**Build · Compare two runs**
 
 ```text
 Run a fair live comparison for me without modifying my workshop
@@ -314,6 +326,14 @@ desk/ files:
   Cost (or "unavailable") | Langfuse Trace ID.
 - Report cost only from observed pricing or trace data. Label incomplete
   runs clearly and exclude them from cost-per-success comparisons.
+```
+
+**Pause and check** Read the two result rows. Look for exactly one new checklist task in each desk and find both trace IDs. If either run failed, mark that row incomplete.
+
+**Build · Stop a run at its limit** — paste this next.
+
+```text
+Keep the comparison results. On a new disposable desk:
 - Next, add a shared per-request model-call limit across all agents
   using a BaseCallbackHandler with raise_error = True, and show a
   plain-English alert when stopped.
@@ -357,7 +377,7 @@ Fill in these four lines for your team:
 
 ## Optional advanced labs
 
-The workshop ends with your pilot decision. For extra practice, choose one lab. Paste its **Build** box into the coding chat after Step 4. Each lab starts from your working team on a fresh copy of the sample desk.
+The workshop ends with your pilot decision. For extra practice, choose one lab. Paste its **Build** prompt or prompts into the coding chat after Step 4. Each lab starts from your working team on a fresh copy of the sample desk.
 
 ### A · Can a reviewer catch a wrong deletion?
 
@@ -397,6 +417,14 @@ Use disposable desks. Save a stable release of the prompts, tools and
 model settings. Make a candidate release that deliberately misses the
 follow-up. Replay the same sample request against both. Show the release
 and result in each trace. Keep the candidate on a test desk only.
+```
+
+**Pause and check** Find the candidate run that missed the follow-up. Which release would you keep for the pilot?
+
+**Build · Rehearse recovery** — paste this next.
+
+```text
+Use the same disposable release exercise.
 Turn on a read-only switch at every write tool. Try adding a task and
 listing tasks. Restore the actual stable configuration, turn writes
 back on, and replay on a fresh desk. Save the missed follow-up as a
