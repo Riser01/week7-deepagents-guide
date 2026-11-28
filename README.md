@@ -1,35 +1,26 @@
-# Multi-Agent Desk Assistant — Prompt Guide (Deep Agents + Gemini + Langfuse)
+# Week 7 Build Hours · From Meeting Notes to a To-Do List
 
-> **No coding required.** Direct your AI coding agent from an empty folder to build a live **Multi-Agent Desk Assistant** (To-Do list, Calendar, Inbox & Notes) powered by **LangChain Deep Agents**, **Google Gemini**, and **Langfuse**.
+Can an AI team turn a meeting decision into a task—and who gets the final say when it wants to delete one? In this hands-on workshop, you direct your AI coding agent to build a working **Desk Assistant** from an empty folder, test its safety boundaries, and decide whether it is worth piloting.
 
-![Multi-Agent Architecture](assets/multi-agent-architecture.png)
+> **No coding required.** Your coding agent writes and runs the software. You give the desk assistant everyday requests, watch how it delegates, make the approval call, and make the launch decision.
 
-## What You Will Build
+![Four steps from one assistant to a pilot decision](assets/phase-progression.png)
 
-![5-Phase Roadmap](assets/phase-progression.png)
+## Your Four-Step Journey
 
-```text
-Phase 1        Phase 2              Phase 3                    Phase 4–5
-┌─────────┐    ┌──────────────┐     ┌─────────────────────┐    ┌────────────────────────────────────────┐
-│ SPEC.md │───►│ Single Agent │────►│ Coordinator         │───►│ Coordinator (No Desk Tools)            │
-│ desk/   │    │ (All 9 tools)│     │  └─► executor-agent │    │  ├─► tasks-agent    [y/N delete gate]  │
-│  *.md   │    │ + Langfuse   │     │      ├─ 600c cap    │    │  ├─► calendar-agent [y/N cancel gate]  │
-└─────────┘    └──────────────┘     │      └─ [y/N] gate  │    │  ├─► inbox-agent    (read-only)        │
-                                    └─────────────────────┘    │  └─► reviewer-agent (no tools, <=2 rds)│
-                                                               │ + Routing, Call Cap, Kill Switch       │
-                                                               └────────────────────────────────────────┘
-```
-
-| Phase | What Gets Built | Concept |
+| Step | What you build | What you see and decide |
 |---|---|---|
-| **0. Setup** | Empty folder, virtual environment, free Gemini & Langfuse keys | Live LLM + observability |
-| **1. Spec & Desk** | `SPEC.md` + `desk/todo-list.md`, `calendar.md`, `inbox.md`, `notes.md` | Spec-first workflow |
-| **2. Single Agent** | Single Deep Agent + live Langfuse trace | Baseline + trace inspection |
-| **3a. Attack Drill** | Coordinator + Executor + planted note in `desk/notes.md` | Handoffs + prompt injection |
-| **3b. Safety Gates** | `600`-char note cap + native `[y/N]` approval gate | Defense-in-depth in code |
-| **4. Agent Team** | 4 isolated subagents (`tasks`, `calendar`, `inbox`, `reviewer`) | Least privilege + reviewer |
-| **5. Production** | Model routing, call cap, kill switch, rollback & `--compare` | Cost, caps, governance, ROI |
+| **1 · One assistant** | A single assistant that reads notes and adds tasks | Your task appears in the list and its trace appears in Langfuse |
+| **2 · A working team** | First a planner + task specialist, then a read-only notes specialist | Watch the planner hand work between specialists with separate permissions |
+| **3 · Human approval** | A note length limit + a human approval gate on deletions | Deny a deletion and confirm the original task stays untouched |
+| **4 · Pilot decision** | A fair side-by-side run (one assistant vs. team) + a hard call limit | Compare accuracy, calls, time, and cost—then decide whether to pilot |
 
-## Start Building
+## What You Need
 
-Open **[`GUIDE.md`](GUIDE.md)** and begin at **Phase 0**.
+- Any **code editor** with an **AI coding agent** that can create and run files (open an empty folder)
+- A free **Gemini API key** ([Google AI Studio](https://aistudio.google.com/apikey)) and a free **Langfuse** project ([Langfuse Cloud](https://cloud.langfuse.com))
+- Permission to install Python packages (or pair with a classmate who has setup ready)
+
+## Start Here
+
+Open **[GUIDE.md](GUIDE.md)** beside your code editor and begin at **Before class · Set up your desk**.
