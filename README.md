@@ -4,6 +4,34 @@ Can an AI team turn a meeting decision into a task—and who gets the final say 
 
 > **No coding required.** Your coding agent writes and runs the software. You give the desk assistant everyday requests, watch how it delegates, make the approval call, and make the launch decision.
 
+## What You Will Build
+
+```text
+  You (Desk> prompt)
+         │
+         ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  Planner  (Coordinator — has NO direct file tools)                  │
+  │   • Reads your request and delegates to the right specialist        │
+  └───────────────────┬─────────────────────────────┬───────────────────┘
+                      │                             │
+                      ▼                             ▼
+       ┌────────────────────────────┐   ┌───────────────────────────────┐
+       │  Notes Specialist          │   │  Task Specialist              │
+       │  • Read-only               │   │  • List & add tasks           │
+       │  • 600-char limit          │   │  • Delete task                │
+       │    (blocks hidden text)    │   │      └──► [HUMAN APPROVAL]    │
+       └──────────────┬─────────────┘   └───────────────┬───────────────┘
+                      │                                 │
+                      ▼                                 ▼
+              desk/notes.md                     desk/todo-list.md
+           (your meeting notes)                 (your to-do list)
+
+  Watched & Protected By:
+  • Langfuse Traces   → records every handoff, token count, and timing
+  • Call-Limit Guard  → stops runaway loops with a plain-English alert
+```
+
 ![Four steps from one assistant to a pilot decision](assets/phase-progression.png)
 
 ## Your Four-Step Journey
