@@ -20,7 +20,7 @@ Can an AI team turn a meeting decision into a task—and who gets the final say 
 ## What You Need
 
 - Any **code editor** with an **AI coding agent** that can create and run files (open an empty folder)
-- A free **Gemini API key** ([Google AI Studio](https://aistudio.google.com/apikey)) and a free **Langfuse** project ([Langfuse Cloud](https://cloud.langfuse.com))
+- A **Gemini API key** ([Google AI Studio](https://aistudio.google.com/apikey)) and a **Langfuse** project ([Langfuse Cloud](https://cloud.langfuse.com))
 - Permission to install Python packages (or pair with a classmate who has setup ready)
 
 ## Start Here

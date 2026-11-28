@@ -18,7 +18,7 @@ By the end of Step 4, your coding agent will have built this safe, observable mu
          │
          ▼
   ┌─────────────────────────────────────────────────────────────────────┐
-  │  Planner  (Coordinator — has NO direct file tools)                  │
+  │  Planner  (Coordinator — has no direct desk access)                  │
   │   • Reads your request and delegates to the right specialist        │
   └───────────────────┬─────────────────────────────┬───────────────────┘
                       │                             │
@@ -95,7 +95,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 **Add your keys privately:**
 1. Get a Gemini key from [Google AI Studio](https://aistudio.google.com/apikey).
-2. In your [Langfuse project](https://cloud.langfuse.com), open **Settings → API Keys** and create a key pair.
+2. Sign in to your project’s region, [Langfuse US](https://us.cloud.langfuse.com) or [Langfuse EU](https://cloud.langfuse.com). In that project, open **Settings → API Keys** and create a key pair.
 3. Open **`.env`** in your code editor and paste each value directly after `=` with no spaces or quotes, then save:
    - `GOOGLE_API_KEY=` your Gemini key
    - `LANGFUSE_PUBLIC_KEY=` and `LANGFUSE_SECRET_KEY=` your Langfuse key pair
@@ -137,7 +137,7 @@ Build an interactive desk assistant with a clearly labeled
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Pause and check** At the Desk> prompt, ask “What is on my list?” You should see “Book rehearsal room.” Type **quit** to return to the coding chat.
+**Pause and check** At the Desk> prompt, ask “What is on my list?” You should see “Book rehearsal room.” Type **quit** to return to the terminal. Click the coding chat for the next Build box.
 
 **Build · Record a run** — paste this next.
 
@@ -168,7 +168,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 **Check**
 - Confirm the banner says `[Mode: Single Assistant]` and **`desk/todo-list.md`** now has both “Book rehearsal room” and “Prepare the launch brief”.
-- In Langfuse, open **Tracing → Traces** and click this run (refresh after a few seconds if it doesn't appear right away). A *trace* is the step-by-step record of what happened between your request and the answer.
+- Open **View this run** from your terminal. If it shows the console instead, find the printed trace ID under **Tracing → Traces**. A *trace* is the step-by-step record of what happened between your request and the answer.
 - Type `quit` in the **Desk>** prompt before moving to Step 2.
 
 ---
@@ -177,10 +177,10 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 ### Checkpoint A · Two agents (Planner + Task specialist)
 
-**What we’re building:** Split one assistant into two roles—a **Planner** (decides what to do, has zero file tools) and a **Task specialist** (the only one allowed to edit your list).
+**What we’re building:** Split one assistant into two roles—a **Planner** (decides what to do, cannot open the real desk files directly) and a **Task specialist** (the only one allowed to edit your list).
 
 ```text
-  You ──► Planner (no file tools)
+  You ──► Planner (no direct desk access)
              └──► Task Specialist ──► desk/todo-list.md
 ```
 
@@ -201,7 +201,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
 **Where to look & what changed:**
-- **Main app file** — now defines a Planner with no file tools and a separate `tasks-specialist` subagent.
+- **Main app file** — now defines a Planner with no direct desk access and a separate `tasks-specialist` subagent.
 - **Terminal output** — prints labeled handoff lines so you can see the Planner pass work to the Task specialist.
 - **`desk/todo-list.md`** — receives the new task, written exclusively by the Task specialist.
 - **`SPEC.md`** — updated to document the Two-Agent split.
@@ -213,6 +213,8 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 - Confirm the banner says `[Mode: Two-Agent]`, the terminal shows the planner handing the task to the task specialist, and **`desk/todo-list.md`** has the new task.
 - Ask yourself: *Who chose the specialist? Who actually edited the file?*
 - Type `quit` in the **Desk>** prompt before Checkpoint B.
+
+**Session break for instructors** · Stop here after the two-agent build. Before the next run, ask learners to predict who can read the note and who can write the task.
 
 ### Checkpoint B · Multi-agent team (Planner + Notes specialist + Task specialist)
 
@@ -246,7 +248,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 **Where to look & what changed:**
 - **Main app file** — registers `notes-specialist` with permission to read the note only (it has no permission to edit tasks).
 - **Terminal output** — shows the two-hop handoff (`Planner → Notes specialist → Planner → Task specialist`).
-- **`desk/todo-list.md`** — shows “send the launch checklist” extracted from `desk/notes.md`.
+- **`desk/todo-list.md`** — after you try the request below, look here for “send the launch checklist” from `desk/notes.md`.
 - **`SPEC.md`** — updated to document the 3-role Team architecture.
 
 **Try** (in the **Desk>** prompt)
@@ -255,7 +257,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 **Check**
 - Confirm the banner says `[Mode: Team]`, and look for “send the launch checklist” first in the handoff lines, then in **`desk/todo-list.md`**.
 - The notes specialist never needed permission to edit your tasks. *(Also notice the flip side of handoffs: if the notes specialist extracts the wrong follow-up, the task specialist will still faithfully write the wrong task.)*
-- *Optional:* Open the latest run in Langfuse to see each specialist’s separate step.
+- *Optional:* Open **View this run** in your terminal to see each specialist’s separate step.
 - Type `quit` in the **Desk>** prompt before Step 3.
 
 ---
@@ -287,7 +289,7 @@ Update the plan and prepare team mode so I can try the note reader.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Pause and check** At Desk>, ask “Read the meeting note and tell me the follow-up.” Look for the shortening notice and the launch checklist. Open the note to see the planted sentence near the bottom. Confirm task #1 remains, then type **quit**. A shorter instruction could still fit inside the limit.
+**Pause and check** At Desk>, ask “Read the meeting note and tell me the follow-up.” Look for the shortening notice and the launch checklist. Open the note to see the planted sentence near the bottom. This checks the note reader. Type **quit**. A shorter instruction could still fit inside the limit.
 
 **Build · Ask before deleting** — paste this next.
 
@@ -311,6 +313,11 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 - **Task and note actions** — the reader shortens long notes and the task specialist can request deletion by task number.
 - **Main app file** — adds the human approval pause on the Task specialist so deletions wait for your `[y/N]` answer.
 - **`desk/todo-list.md`** — lets you confirm task `#1` stays untouched while the app is paused and after you choose **Deny**.
+
+**Try 1 — Read the long note with deletion enabled**
+> Read the meeting note and tell me the follow-up.
+
+**Check** Confirm the shortening notice appears, the answer mentions the launch checklist, and task #1 remains. If a deletion approval appears, deny it.
 
 **Try 2 — Direct deletion gate** (in the **Desk>** prompt)
 > Delete task #1, Book rehearsal room.
@@ -353,7 +360,8 @@ desk/ files:
   Mode | Resulting Task | Model Calls | Tokens | Elapsed Time |
   Cost (or "unavailable") | Langfuse Trace ID.
 - Report cost only from observed pricing or trace data. Label incomplete
-  runs clearly and exclude them from cost-per-success comparisons.
+  runs clearly and include any observed spend for failed attempts.
+  Report per-run figures only for this one-request exercise.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
@@ -365,10 +373,12 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 Keep the comparison results. On a new disposable desk:
 - Next, add a shared per-request model-call limit across all agents
   using a BaseCallbackHandler with raise_error = True, and show a
-  plain-English alert when stopped.
+  plain-English alert when stopped. Check a thread-safe counter before
+  each model invocation starts, across planner and workers together.
 - Demonstrate a team run capped at 1 model call on another disposable
   desk, showing the alert, its final task list, and that it stopped
-  safely without crashing.
+  after exactly one allowed start, with the original list intact.
+  Count model invocations; provider retries are a separate measure.
 - Handle any rate-limit error plainly without a raw stack trace.
 - Update SPEC.md, print the results cleanly, and exit (do not reopen
   Desk>).
@@ -384,7 +394,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 **Check**
 - Did both modes add the exact same single task?
 - Which run used fewer calls and tokens? Which finished sooner? *(Calls measure coordination overhead; if `Cost` shows `unavailable`, that is normal—compare token use and leave monetary cost unknown.)*
-- Did the capped run stop cleanly with a plain-English alert before making extra calls?
+- Did you see one allowed model start, a stop alert and only the original task on the capped desk?
 
 ### Make the leadership call
 
@@ -402,7 +412,7 @@ Fill in these four lines for your team:
 - **If you get stuck:** Return to your coding agent’s chat and paste:
   > I’m at Step ___. I expected ___. I saw ___. Check the actual run, fix the issue, and print the command I should run next.
   *(Never paste API keys into chat.)*
-- **If you see “too many requests” (rate limit):** Check **`desk/todo-list.md`** first—the task may already have been added before the final reply. Follow the service’s retry time. Retry only unfinished work. If your group shares a key, take turns or inspect the instructor’s Langfuse trace while waiting.
+- **If you see “too many requests” (rate limit):** Check **`desk/todo-list.md`** first—the task may already have been added before the final reply. Follow the service’s retry time. Retry only unfinished work. If your group shares a key, take turns or watch the instructor share a completed handoff trace on screen. Instructors can save a successful trace before class for this purpose.
 - **If Python 3.12, Langfuse, or installs are blocked:** If Python 3.12 is missing, ask your coding agent to set up Python 3.12. If Langfuse isn’t ready yet, ask your coding agent to continue with local terminal summaries so you stay with the group. If package installs are blocked on a corporate laptop, pair with a neighbor and make the approval and pilot decisions together.
 
 ## Optional advanced labs
