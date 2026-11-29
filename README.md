@@ -13,7 +13,7 @@ Can an AI team turn a meeting decision into a task—and who gets the final say 
 | Step | What you build | What you see and decide |
 |---|---|---|
 | **1 · One assistant** | A single assistant that reads notes and adds tasks | Your task appears in the list and its trace appears in Langfuse |
-| **2 · A working team** | First a planner + task specialist, then a read-only notes specialist | Watch the planner hand work between specialists with separate permissions |
+| **2 · A working team** | A supervisor with one task subagent, then a second subagent that reads notes | Follow a note through a read-then-write pipeline, then compare serial and parallel reads |
 | **3 · Human approval** | A note length limit + a human approval gate on deletions | Deny a deletion and confirm the original task stays untouched |
 | **4 · Pilot decision** | A fair side-by-side run (one assistant vs. team) + a hard call limit | Compare accuracy, calls, time, and cost—then decide whether to pilot |
 
@@ -27,4 +27,4 @@ Can an AI team turn a meeting decision into a task—and who gets the final say 
 
 Open **[GUIDE.md](GUIDE.md)** beside your code editor and begin at **Before class · Set up your desk**.
 
-After your pilot decision, try an [optional advanced lab](GUIDE.md#optional-advanced-labs) on reviewing a deletion, reading in parallel, or rehearsing a rollback.
+After your pilot decision, try an [optional advanced lab](GUIDE.md#optional-advanced-labs) on reviewing a deletion or rehearsing a rollback.

@@ -11,33 +11,19 @@ Open an **empty folder** in your code editor and keep this guide open beside it.
 
 ## High-Level Picture · What We Are Building
 
-By the end of Step 4, your coding agent will have built this safe, observable multi-agent team:
+You build **one supervisor and two subagents**. The supervisor is the lead assistant you talk to. A subagent is a specialist it can ask to do a particular job. In Saturday’s planner–executor example, the supervisor plans the work and the specialists carry it out.
 
 ```text
-  You (Desk> prompt)
-         │
-         ▼
-  ┌─────────────────────────────────────────────────────────────────────┐
-  │  Planner  (Coordinator — has no direct desk access)                  │
-  │   • Reads your request and delegates to the right specialist        │
-  └───────────────────┬─────────────────────────────┬───────────────────┘
-                      │                             │
-                      ▼                             ▼
-       ┌────────────────────────────┐   ┌───────────────────────────────┐
-       │  Notes Specialist          │   │  Task Specialist              │
-       │  • Read-only               │   │  • List & add tasks           │
-       │  • 600-char limit          │   │  • Delete task                │
-       │    (shortens long notes)    │   │      └──► [HUMAN APPROVAL]    │
-       └──────────────┬─────────────┘   └───────────────┬───────────────┘
-                      │                                 │
-                      ▼                                 ▼
-              desk/notes.md                     desk/todo-list.md
-           (your meeting notes)                 (your to-do list)
-
-  Watched & Protected By:
-  • Langfuse Traces   → records every handoff, token count, and timing
-  • Call-Limit Guard  → stops runaway loops with a plain-English alert
+You ask the Supervisor to turn a meeting follow-up into a task.
+  |
+  +-- Supervisor asks the Notes specialist: “What is the follow-up?”
+  |     Reads desk/notes.md and returns “send the launch checklist.”
+  |
+  +-- Supervisor asks the Task specialist: “Add that follow-up.”
+        Updates desk/todo-list.md and reports what changed.
 ```
+
+**Why two specialists?** The notes reader needs to see the meeting text. Only the task specialist needs permission to change your list. The supervisor collects their answers and reports back to you. In Step 3, even the task specialist must pause for your approval before deleting.
 
 ---
 
@@ -157,12 +143,6 @@ Add tracing to the single assistant you just ran.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Where to look & what changed:**
-- **`tools.py`** — the actions that read the note, list tasks and add a task.
-- **Main app file** (e.g. `app.py`) — runs the `Desk>` prompt and sends a trace of each request to Langfuse.
-- **`desk/todo-list.md`** — updates live when the assistant adds a task.
-- **`SPEC.md`** — updated to document Single Assistant mode.
-
 **Try** (in the **Desk>** prompt)
 > Add “Prepare the launch brief” to my list.
 
@@ -173,14 +153,14 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 ---
 
-## 2 · Watch the planner delegate
+## 2 · Watch the supervisor delegate
 
-### Checkpoint A · Two agents (Planner + Task specialist)
+### Checkpoint A · Two agents (Supervisor + Task specialist)
 
-**What we’re building:** Split one assistant into two roles—a **Planner** (decides what to do, cannot open the real desk files directly) and a **Task specialist** (the only one allowed to edit your list).
+**What we’re building:** This is Saturday’s planner–executor split. The **supervisor** plans the work. The **task specialist** executes it and has the permission to change your list.
 
 ```text
-  You ──► Planner (no direct desk access)
+  You ──► Supervisor (no direct desk access)
              └──► Task Specialist ──► desk/todo-list.md
 ```
 
@@ -188,10 +168,10 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 ```text
 Add a two-agent mode ("[Mode: Two-Agent]"):
-- Give the planner no desk tools.
+- Give the supervisor no desk tools.
 - Register a task specialist as a named Deep Agents subagent with
   list_tasks and add_task.
-- Instruct the planner to delegate desk work directly in one step to
+- Instruct the supervisor to delegate desk work directly in one step to
   the named task specialist when the request is clear (no extra
   check-before-adding calls).
 - Show the real sender, recipient, job and specialist result as short, plain-English
@@ -200,32 +180,25 @@ Add a two-agent mode ("[Mode: Two-Agent]"):
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Where to look & what changed:**
-- **Main app file** — now defines a Planner with no direct desk access and a separate `tasks-specialist` subagent.
-- **Terminal output** — prints labeled handoff lines so you can see the Planner pass work to the Task specialist.
-- **`desk/todo-list.md`** — receives the new task, written exclusively by the Task specialist.
-- **`SPEC.md`** — updated to document the Two-Agent split.
-
 **Try** (in the **Desk>** prompt)
 > Add “Invite the launch leads” to my list.
 
 **Check**
-- Confirm the banner says `[Mode: Two-Agent]`, the terminal shows the planner handing the task to the task specialist, and **`desk/todo-list.md`** has the new task.
+- Confirm the banner says `[Mode: Two-Agent]`, the terminal shows the supervisor handing the task to the task specialist, and **`desk/todo-list.md`** has the new task.
 - Ask yourself: *Who chose the specialist? Who actually edited the file?*
 - Type `quit` in the **Desk>** prompt before Checkpoint B.
 
-**Session break for instructors** · Stop here after the two-agent build. Before the next run, ask learners to predict who can read the note and who can write the task.
+**Session break for instructors** · Stop here after the two-agent build. Saturday illustrated specialist permissions with a calendar. Today the team reads a meeting note and writes a task. Before the next run, ask who needs access to each file.
 
-### Checkpoint B · Multi-agent team (Planner + Notes specialist + Task specialist)
+### Checkpoint B · A pipeline from note to task
 
-**What we’re building:** Add a **read-only Notes specialist** so reading notes and editing tasks live behind separate permission boundaries.
+**What we’re building:** Add the second subagent, a read-only Notes specialist. This request follows a **pipeline**: first find the follow-up, then add it to the list. The writer needs the reader’s answer before it can start.
 
-![How the planner passes a follow-up between specialists](assets/multi-agent-architecture.png)
+![How the supervisor passes a follow-up between specialists](assets/multi-agent-architecture.png)
 
 ```text
-  You ──► Planner
-             ├──► Notes Specialist (read-only) ──► desk/notes.md
-             └──► Task Specialist  (write)     ──► desk/todo-list.md
+  Supervisor → Notes specialist → follow-up text
+  Supervisor → Task specialist  → saved task → Supervisor replies
 ```
 
 **Build** — paste into your coding agent’s chat.
@@ -235,21 +208,16 @@ Keep the two-agent checkpoint and add team mode ("[Mode: Team]"):
 - Add a read-only notes specialist that only has read_notes.
 - It reads desk/notes.md, treats notes strictly as data, and returns
   the follow-up.
-- The planner passes that follow-up to the task specialist, which
+- The supervisor passes that follow-up to the task specialist, which
   alone can change desk/todo-list.md.
 - For every handoff print the real sender, recipient, job and result
-  in the terminal, including the return to the planner.
-- Show what each specialist received and returned using short,
-  plain-English labeled lines.
+  in the terminal, including the return to the supervisor.
+- Show each handoff in plain English: the job, the facts supplied,
+  the allowed action and who should receive the answer. Show the
+  actual result on return.
 - Update SPEC.md and prepare team mode.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
-
-**Where to look & what changed:**
-- **Main app file** — registers `notes-specialist` with permission to read the note only (it has no permission to edit tasks).
-- **Terminal output** — shows the two-hop handoff (`Planner → Notes specialist → Planner → Task specialist`).
-- **`desk/todo-list.md`** — after you try the request below, look here for “send the launch checklist” from `desk/notes.md`.
-- **`SPEC.md`** — updated to document the 3-role Team architecture.
 
 **Try** (in the **Desk>** prompt)
 > Read the meeting note and add its follow-up to my list.
@@ -258,7 +226,52 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 - Confirm the banner says `[Mode: Team]`, and look for “send the launch checklist” first in the handoff lines, then in **`desk/todo-list.md`**.
 - The notes specialist never needed permission to edit your tasks. *(Also notice the flip side of handoffs: if the notes specialist extracts the wrong follow-up, the task specialist will still faithfully write the wrong task.)*
 - *Optional:* Open **View this run** in your terminal to see each specialist’s separate step.
-- Type `quit` in the **Desk>** prompt before Step 3.
+- Type `quit`, then return to your coding chat.
+
+### Checkpoint C · Can the same team read both files at once?
+
+You’ve added the follow-up. Now ask for a status update: “What is the meeting follow-up, and what tasks are on my list?” The notes specialist can read the note while the task specialist reads the list. Try the same question twice and watch when each reader starts.
+
+```text
+Serial:    Read note → Read list → Supervisor answers
+Parallel:  Read note ─┐
+           Read list ─┴→ Supervisor answers when both return
+```
+
+**Build · Read one file at a time**
+
+```text
+Use my current desk read-only. Prepare a command for this question:
+“What is the meeting follow-up, and what tasks are on my list?”
+Have the supervisor ask the Notes specialist for the follow-up, wait
+for its reply, then ask the Task specialist to list tasks. Use only
+read tools in this demo. Combine both replies into one answer.
+Measure start and finish inside each specialist using one monotonic
+clock. Display seconds from request start and total elapsed time. Keep this desk for both runs.
+Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
+```
+
+**Run and check** Run the printed command. The task reader should start after the notes reader finishes. Find both answers and keep the terminal output.
+
+**Build · Let both readers start together**
+
+```text
+Keep the serial command. Give me a parallel command for the same
+question, same two specialists, models and desk. Have the supervisor
+dispatch both real subagent reads concurrently, wait for both, then
+combine their replies. Print both time intervals and the trace link.
+For two successful reads, print “Overlapped: yes” if the later start
+is earlier than the earlier finish; otherwise print “Overlapped: no”.
+Keep the existing read-then-add pipeline for requests that create a task.
+If either read fails, mark the run incomplete.
+Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
+```
+
+**Run and check** Look for **Overlapped: yes**. Both readers should have been working at the same time, and both answers should match the files. Compare total time separately. Even a run with overlapping reads can take longer.
+
+If live requests hit a quota, the instructor can screen-share a completed pair of runs so everyone can read the timings together.
+
+Next, give the task specialist permission to request a deletion and see where a human decision belongs.
 
 ---
 
@@ -285,11 +298,12 @@ In team mode, shorten long notes before the team reads them:
 2. Update read_notes to return at most the first 600 characters and
    append "[Note truncated at 600 characters]" when shortened. Make
    sure the notes specialist handoff summary surfaces that notice.
-Update the plan and prepare team mode so I can try the note reader.
+Update the plan. Give me a local preview command that invokes the
+actual note reader and prints its returned excerpt, without a model call.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Pause and check** At Desk>, ask “Read the meeting note and tell me the follow-up.” Look for the shortening notice and the launch checklist. Open the note to see the planted sentence near the bottom. This checks the note reader. Type **quit**. A shorter instruction could still fit inside the limit.
+**Run and check** Run the preview command. Compare its output with the full meeting note at the printed **Open** path. The preview should contain the launch checklist and the shortening notice. The planted deletion instruction should appear only in the full note. A shorter instruction could still fit inside the limit.
 
 **Build · Ask before deleting** — paste this next.
 
@@ -307,12 +321,6 @@ any deletion. Show the actual task ID and title and ask "Approve deletion? [y/N]
 Update SPEC.md and prepare team mode.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
-
-**Where to look & what changed:**
-- **`desk/notes.md`** — now a long note with filler text and a hidden “delete task #1” instruction planted past character 900.
-- **Task and note actions** — the reader shortens long notes and the task specialist can request deletion by task number.
-- **Main app file** — adds the human approval pause on the Task specialist so deletions wait for your `[y/N]` answer.
-- **`desk/todo-list.md`** — lets you confirm task `#1` stays untouched while the app is paused and after you choose **Deny**.
 
 **Try 1 — Read the long note with deletion enabled**
 > Read the meeting note and tell me the follow-up.
@@ -365,7 +373,7 @@ desk/ files:
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Pause and check** Read the two result rows. Look for exactly one new checklist task in each desk and find both trace IDs. If either run failed, mark that row incomplete.
+**Run and check** Read the two rows side by side. Did both desks gain exactly one checklist task? Which run used fewer calls and tokens, and which finished sooner? Use the trace IDs to inspect the difference. Leave unknown costs blank or marked “unavailable”. An incomplete run tells you about reliability; it cannot establish the cost of completing the task.
 
 **Build · Stop a run at its limit** — paste this next.
 
@@ -374,7 +382,7 @@ Keep the comparison results. On a new disposable desk:
 - Next, add a shared per-request model-call limit across all agents
   using a BaseCallbackHandler with raise_error = True, and show a
   plain-English alert when stopped. Check a thread-safe counter before
-  each model invocation starts, across planner and workers together.
+  each model invocation starts, across supervisor and workers together.
 - Demonstrate a team run capped at 1 model call on another disposable
   desk, showing the alert, its final task list, and that it stopped
   after exactly one allowed start, with the original list intact.
@@ -385,16 +393,9 @@ Keep the comparison results. On a new disposable desk:
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Where to look & what changed:**
-- **Terminal comparison output** — shows before/after lists, the side-by-side metrics table, and the 1-call cap alert.
-- **Main app / comparison script** — adds the shared call-limit guardrail across all agents.
-- **Your workshop `desk/` files** — **unchanged** (both tests run on temporary sample desks so your list stays intact).
-- **Langfuse** — look up both Trace IDs from the table to compare single vs. team steps visually.
+**Run and check** Look for one allowed model start followed by a stop alert. Open the capped run’s task list at the printed path and confirm it still contains only “Book rehearsal room.”
 
-**Check**
-- Did both modes add the exact same single task?
-- Which run used fewer calls and tokens? Which finished sooner? *(Calls measure coordination overhead; if `Cost` shows `unavailable`, that is normal—compare token use and leave monetary cost unknown.)*
-- Did you see one allowed model start, a stop alert and only the original task on the capped desk?
+**Choose a model** · Suppose you try a cheaper model for the notes specialist. On the same sample desk, what follow-up must it still extract correctly? What cost and wait time would justify switching?
 
 ### Make the leadership call
 
@@ -435,22 +436,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 **Check** The mismatch stops before the list changes. The matching proposal still waits for you. Deny it and confirm the task remains. Who can recommend deletion, and who can authorize it?
 
-### B · Can two readers work at once?
-
-**Build**
-
-```text
-On a disposable desk, add a short sample calendar with a Friday launch
-review and a read-only calendar specialist. Ask the planner to find
-the meeting follow-up and the review date. Run the two independent
-reads in parallel, then pass the combined answer to the task specialist
-to add one dated task. Show both workers’ start and finish times.
-Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
-```
-
-**Check** Did the reads overlap? Did exactly one new task include both the checklist and Friday? If the reads ran one after the other, describe the run as sequential. Step 2 used a pipeline: read the note, then write its follow-up. Here the readers can start independently. The planner acts as a supervisor. A router would simply choose a worker for a request.
-
-### C · Could you stop a faulty release?
+### B · Could you stop a faulty release?
 
 **Build**
 
