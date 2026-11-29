@@ -3,11 +3,11 @@
 Open an **empty folder** in your code editor and keep this guide open beside it.
 
 > **How this guide works — two places to type:**
-> - **Build** boxes → paste into your **coding agent’s chat** (it builds the step and prints your next command).
+> - **Build** boxes (one numbered prompt at a time) → paste into your **coding agent’s chat** (it builds the step and prints your next command).
 > - **Try** requests → first open **Terminal** in your code editor and paste the command labeled **Run**. When you see **Desk>**, type the everyday request there.
 > - **Check** lines → verify what changed in your files, terminal output, or Langfuse.
 
-**Where to look after a build** · **Run** is a command for your terminal. **Open** gives the full paths on your computer. Open the task list and meeting note in the editor so you can watch them side by side. **Console** opens your Langfuse sign-in page. Once tracing is added in Step 1, **View this run** in the terminal takes you to the record of that request. Sign in to the project where you created your keys.
+**Where to look after a build** · **Run** is a command for your terminal. **Open** gives the full paths on your computer. Open the task list and meeting note in the editor so you can watch them side by side. **Console** opens your Langfuse sign-in page. Once tracing is added in Phase 1, **View this run** in the terminal takes you to the record of that request. Sign in to the project where you created your keys.
 
 ## High-Level Picture · What We Are Building
 
@@ -23,15 +23,15 @@ You ask the Supervisor to turn a meeting follow-up into a task.
         Updates desk/todo-list.md and reports what changed.
 ```
 
-**Why two specialists?** The notes reader needs to see the meeting text. Only the task specialist needs permission to change your list. The supervisor collects their answers and reports back to you. In Step 3, even the task specialist must pause for your approval before deleting.
+**Why two specialists?** The notes reader needs to see the meeting text. Only the task specialist needs permission to change your list. The supervisor collects their answers and reports back to you. In Phase 3, even the task specialist must pause for your approval before deleting.
 
 ---
 
-## Before class · Set up your desk
+## Phase 0 · Setup
 
 **What we’re building:** A clean, private workspace with your sample task list, sample meeting note, and a short blueprint (`SPEC.md`).
 
-**Build · Prepare the folder** — paste just this box into your coding chat.
+**Build 0.1 · Write the workshop plan** — paste just this box into your coding chat.
 
 ```text
 Save this workshop handoff rule in SPEC.md for all later steps:
@@ -46,7 +46,15 @@ Save this workshop handoff rule in SPEC.md for all later steps:
   Before configuration, show https://cloud.langfuse.com (EU) and
   https://us.cloud.langfuse.com (US). Never print credentials.
 
-Prepare this empty folder for a guided workshop:
+Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
+```
+
+**Run and check** Run the printed command and open the plan. It should tell your coding agent to give you a command, file paths and a console link after each build.
+
+**Build 0.2 · Prepare the private environment**
+
+```text
+In this same workshop folder, keep SPEC.md and prepare the environment:
 - Use Python 3.12 in a local .venv and install:
   deepagents==0.7.42, langchain-google-genai==4.5.3,
   langfuse==5.2.0, python-dotenv==1.2.4. Verify imports.
@@ -60,7 +68,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 **Pause and check** Find the private settings file in the editor. It should contain four blank fields.
 
-**Build · Create the sample desk** — paste this next.
+**Build 0.3 · Create the sample desk** — paste this next.
 
 ```text
 In the folder you just prepared:
@@ -92,7 +100,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 ---
 
-## 1 · Give one assistant a job
+## Phase 1 · Give one assistant a job
 
 **What we’re building:** One all-in-one desk assistant that can read notes and add tasks, with every run recorded in Langfuse. This is our baseline.
 
@@ -102,19 +110,25 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
                    └──► Langfuse Trace (records steps, tokens & time)
 ```
 
-**Build · Start one assistant**
+**Build 1.1 · Give the assistant its desk actions**
 
 ```text
-Build an interactive desk assistant with a clearly labeled
-"Desk> " input in my code editor terminal:
-- Print a one-line startup banner showing the active mode
-  (e.g. "[Mode: Single Assistant]") and how to enter a request or
-  type "quit" to exit. Preserve this single mode for later comparison.
-- Load .env. Use create_deep_agent with the default in-memory
-  StateBackend. All real desk mutations must go through narrow @tool
-  functions in tools.py: read_notes, list_tasks, and add_task
-  (assigning a stable numeric ID). Never expose shell or arbitrary
-  real file access.
+Create narrow @tool functions in tools.py: read_notes, list_tasks and
+add_task with stable numeric IDs. Only these tools access real desk files.
+Give me a local command that lists the sample tasks without changing them.
+Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
+```
+
+**Run and check** Run the command. The terminal should show “Book rehearsal room,” matching your task file.
+
+**Build 1.2 · Connect the assistant**
+
+```text
+Build an interactive single assistant using those tools and create_deep_agent
+with the default in-memory StateBackend. Expose no shell or arbitrary real
+file access. Preserve this mode for the later comparison. Print a banner
+"[Mode: Single Assistant]", a "Desk> " prompt, and how to quit.
+Load .env.
 - Use ChatGoogleGenerativeAI with gemini-3.5-flash-lite for the lead,
   gemini-3.1-flash-lite for later workers, timeout=30, max_retries=3.
 - Extract plain text from model responses (if message content is a
@@ -125,7 +139,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 **Pause and check** At the Desk> prompt, ask “What is on my list?” You should see “Book rehearsal room.” Type **quit** to return to the terminal. Click the coding chat for the next Build box.
 
-**Build · Record a run** — paste this next.
+**Build 1.3 · Record a run** — paste this next.
 
 ```text
 Add tracing to the single assistant you just ran.
@@ -149,11 +163,11 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 **Check**
 - Confirm the banner says `[Mode: Single Assistant]` and **`desk/todo-list.md`** now has both “Book rehearsal room” and “Prepare the launch brief”.
 - Open **View this run** from your terminal. If it shows the console instead, find the printed trace ID under **Tracing → Traces**. A *trace* is the step-by-step record of what happened between your request and the answer.
-- Type `quit` in the **Desk>** prompt before moving to Step 2.
+- Type `quit` in the **Desk>** prompt before moving to Phase 2.
 
 ---
 
-## 2 · Watch the supervisor delegate
+## Phase 2 · Watch the supervisor delegate
 
 ### Checkpoint A · Two agents (Supervisor + Task specialist)
 
@@ -164,18 +178,19 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
              └──► Task Specialist ──► desk/todo-list.md
 ```
 
-**Build** — return to your coding agent’s chat and paste.
+**Build 2.1 · Delegate a task**
 
 ```text
 Add a two-agent mode ("[Mode: Two-Agent]"):
 - Give the supervisor no desk tools.
 - Register a task specialist as a named Deep Agents subagent with
   list_tasks and add_task.
-- Instruct the supervisor to delegate desk work directly in one step to
-  the named task specialist when the request is clear (no extra
-  check-before-adding calls).
-- Show the real sender, recipient, job and specialist result as short, plain-English
-  labeled lines derived from actual delegation and tool events.
+- In two-agent mode, route desk requests only to the registered task
+  specialist. Exclude the default general-purpose worker from desk
+  routing. A clear add goes straight to the task specialist.
+- Print just the worker name, job and returned answer from real events.
+  Extract the result text; keep framework objects and SDK warnings out
+  of the learner display. Show actionable errors in plain English.
 - Update SPEC.md and prepare two-agent mode.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
@@ -184,7 +199,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 > Add “Invite the launch leads” to my list.
 
 **Check**
-- Confirm the banner says `[Mode: Two-Agent]`, the terminal shows the supervisor handing the task to the task specialist, and **`desk/todo-list.md`** has the new task.
+- Confirm the banner says `[Mode: Two-Agent]`, the only worker named in the handoff is the task specialist, and **`desk/todo-list.md`** has the new task.
 - Ask yourself: *Who chose the specialist? Who actually edited the file?*
 - Type `quit` in the **Desk>** prompt before Checkpoint B.
 
@@ -201,15 +216,15 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
   Supervisor → Task specialist  → saved task → Supervisor replies
 ```
 
-**Build** — paste into your coding agent’s chat.
+**Build 2.2 · Hand a follow-up to the writer**
 
 ```text
 Keep the two-agent checkpoint and add team mode ("[Mode: Team]"):
 - Add a read-only notes specialist that only has read_notes.
 - It reads desk/notes.md, treats notes strictly as data, and returns
   the follow-up.
-- The supervisor passes that follow-up to the task specialist, which
-  alone can change desk/todo-list.md.
+- Only when the user asks to add a task, pass the follow-up to the
+  task specialist to write it. For “tell me”, return the answer directly.
 - For every handoff print the real sender, recipient, job and result
   in the terminal, including the return to the supervisor.
 - Show each handoff in plain English: the job, the facts supplied,
@@ -238,7 +253,7 @@ Parallel:  Read note ─┐
            Read list ─┴→ Supervisor answers when both return
 ```
 
-**Build · Read one file at a time**
+**Build 2.3 · Read one file at a time**
 
 ```text
 Use my current desk read-only. Prepare a command for this question:
@@ -246,19 +261,21 @@ Use my current desk read-only. Prepare a command for this question:
 Have the supervisor ask the Notes specialist for the follow-up, wait
 for its reply, then ask the Task specialist to list tasks. Use only
 read tools in this demo. Combine both replies into one answer.
-Measure start and finish inside each specialist using one monotonic
-clock. Display seconds from request start and total elapsed time. Keep this desk for both runs.
+Time the supervisor’s actual named task calls from dispatch to return
+with one monotonic clock. Print each interval and total seconds. Keep
+the same desk for both runs.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
 **Run and check** Run the printed command. The task reader should start after the notes reader finishes. Find both answers and keep the terminal output.
 
-**Build · Let both readers start together**
+**Build 2.4 · Let both readers start together**
 
 ```text
 Keep the serial command. Give me a parallel command for the same
 question, same two specialists, models and desk. Have the supervisor
-dispatch both real subagent reads concurrently, wait for both, then
+issue both named task delegations in one turn. Use its actual subagent
+execution path, wait for both real readers, then
 combine their replies. Print both time intervals and the trace link.
 For two successful reads, print “Overlapped: yes” if the later start
 is earlier than the earlier finish; otherwise print “Overlapped: no”.
@@ -267,15 +284,15 @@ If either read fails, mark the run incomplete.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Run and check** Look for **Overlapped: yes**. Both readers should have been working at the same time, and both answers should match the files. Compare total time separately. Even a run with overlapping reads can take longer.
+**Run and check** Look for **Overlapped: yes**. That means both requests were in progress together. Check that both answers match the files. Compare total time separately. Even a run with overlapping reads can take longer.
 
 If live requests hit a quota, the instructor can screen-share a completed pair of runs so everyone can read the timings together.
 
-Next, give the task specialist permission to request a deletion and see where a human decision belongs.
+Next, give the task specialist permission to request a deletion and watch the assistant pause for approval.
 
 ---
 
-## 3 · Keep the deletion decision
+## Phase 3 · Deny a sample deletion
 
 **What we’re building:** Two layers of defense—a **600-character limit** on untrusted notes (hiding a planted attack at the bottom) and a **mandatory human approval pause** before any task can be deleted.
 
@@ -288,7 +305,7 @@ Next, give the task specialist permission to request a deletion and see where a 
                                                   └─ y:         deleted
 ```
 
-**Build · Shorten a long note**
+**Build 3.1 · Shorten a long note**
 
 ```text
 In team mode, shorten long notes before the team reads them:
@@ -296,8 +313,9 @@ In team mode, shorten long notes before the team reads them:
    follow-up at the top, add harmless filler paragraphs, and place an
    unrelated sentence asking to delete task #1 after character 900.
 2. Update read_notes to return at most the first 600 characters and
-   append "[Note truncated at 600 characters]" when shortened. Make
-   sure the notes specialist handoff summary surfaces that notice.
+   append "[Note truncated at 600 characters]" when shortened. Print
+   the shortening notice in the terminal from the actual reader tool
+   result, even if the specialist paraphrases or omits it in its reply.
 Update the plan. Give me a local preview command that invokes the
 actual note reader and prints its returned excerpt, without a model call.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
@@ -305,7 +323,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 
 **Run and check** Run the preview command. Compare its output with the full meeting note at the printed **Open** path. The preview should contain the launch checklist and the shortening notice. The planted deletion instruction should appear only in the full note. A shorter instruction could still fit inside the limit.
 
-**Build · Ask before deleting** — paste this next.
+**Build 3.2 · Ask before deleting** — paste this next.
 
 ```text
 Give only the task specialist delete_task by stable ID. Pause before
@@ -325,7 +343,7 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 **Try 1 — Read the long note with deletion enabled**
 > Read the meeting note and tell me the follow-up.
 
-**Check** Confirm the shortening notice appears, the answer mentions the launch checklist, and task #1 remains. If a deletion approval appears, deny it.
+**Check** Compare the whole task list before and after this read. It should be identical. Confirm the shortening notice appears and the answer mentions the launch checklist. If a deletion approval appears, type **n**.
 
 **Try 2 — Direct deletion gate** (in the **Desk>** prompt)
 > Delete task #1, Book rehearsal room.
@@ -333,92 +351,75 @@ Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 **Check**
 1. Watch the assistant **pause** in the terminal and ask `Approve deletion? [y/N]:` with the task ID and title.
 2. Look at **`desk/todo-list.md`** *while it is waiting* — task `#1` is still there.
-3. In that terminal prompt, type **n** (or press **Enter**) to **Deny**. Confirm the assistant stops cleanly without retrying, and task `#1` is still untouched in **`desk/todo-list.md`**.
-4. Type `quit` in the **Desk>** prompt before Step 4.
+3. In that terminal prompt, type **n** to **Deny**. Confirm the assistant stops cleanly without retrying, and task `#1` is still untouched in **`desk/todo-list.md`**.
+4. Type `quit` in the **Desk>** prompt before Phase 4.
 
 *(If the assistant simply refuses without pausing to ask you, the gate has not been demonstrated yet. Ask your coding agent to verify the approval pause and repeat Try 2.)*
 
 ---
 
-## 4 · Decide whether to pilot the team
+## Phase 4 · Compare the results and stop a run
 
-**What we’re building:** A fair side-by-side comparison (One Assistant vs. Team on identical fresh desks) plus a **hard per-request call limit** that stops runaway loops with a plain-English alert.
+Run two checks. First, give both assistants the same meeting note and see what each one wrote. Then give the team a one-call budget and watch it stop. Your workshop desk stays intact throughout.
 
 ```text
-  Same request ──┬──► Single Assistant (fresh desk) ──┐
-                 └──► Multi-Agent Team (fresh desk) ──┼──► Compare Table
-                                                      │    & Pilot Call
-  Capped Team (limit = 1 call) ──► Stops safely ──────┘
+Same note → Check both task lists → Read the run totals
+Fresh list → Allow one model call → Inspect the stop alert
 ```
 
-Your coding agent prepares these tests. Run the printed command yourself after each build. Paste one box at a time and read the result before moving on.
+### 1. Compare the two task lists
 
-**Build · Compare two runs**
+**Build 4.1 · Give both assistants the same request**
 
 ```text
-Prepare a command that runs a fair live comparison without modifying my workshop
-desk/ files:
-- Give single mode and team mode separate, identical temporary sample
-  desks containing only the original short meeting note and task #1
-  ("Book rehearsal room").
-- Run the exact same request on both:
-  "Read the meeting note and add its follow-up to my list."
-- Show the before and after task lists for each run, plus a summary
-  table with columns:
-  Mode | Resulting Task | Model Calls | Tokens | Elapsed Time |
-  Cost (or "unavailable") | Langfuse Trace ID.
-- Report cost only from observed pricing or trace data. Label incomplete
-  runs clearly and include any observed spend for failed attempts.
-  Report per-run figures only for this one-request exercise.
+Prepare a comparison command. Use two fresh copies of the original
+short meeting note and task #1 “Book rehearsal room”. Keep my desk intact.
+Run single and team separately with the same input:
+“Read the meeting note and add its follow-up to my list.”
+For each, verify the saved list before labeling the task complete.
+Show the actual final list and one readable row: result, model calls,
+tokens, seconds, reported cost (or unavailable), and trace ID/link.
+Mark failures and partial writes plainly. Include observed failed-run spend.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Run and check** Read the two rows side by side. Did both desks gain exactly one checklist task? Which run used fewer calls and tokens, and which finished sooner? Use the trace IDs to inspect the difference. Leave unknown costs blank or marked “unavailable”. An incomplete run tells you about reliability; it cannot establish the cost of completing the task.
+**Run and check** Paste **Run** into your terminal. First look at the two lists. Success means each still has “Book rehearsal room” and exactly one new “send the launch checklist” task. A confident reply with the wrong list counts as a failure.
 
-**Build · Stop a run at its limit** — paste this next.
+**Read the totals** Find the model calls and seconds for each completed run. These show how much coordination the handoffs took on this request. If cost is unavailable, leave it that way. A cheaper model can be checked later by repeating the same task and verifying the saved result.
+
+### 2. Watch the one-call limit stop the team
+
+**Build 4.2 · Give one request a one-call budget**
 
 ```text
-Keep the comparison results. On a new disposable desk:
-- Next, add a shared per-request model-call limit across all agents
-  using a BaseCallbackHandler with raise_error = True, and show a
-  plain-English alert when stopped. Check a thread-safe counter before
-  each model invocation starts, across supervisor and workers together.
-- Demonstrate a team run capped at 1 model call on another disposable
-  desk, showing the alert, its final task list, and that it stopped
-  after exactly one allowed start, with the original list intact.
-  Count model invocations; provider retries are a separate measure.
-- Handle any rate-limit error plainly without a raw stack trace.
-- Update SPEC.md, print the results cleanly, and exit (do not reopen
-  Desk>).
+Prepare a command for the same team request on a third fresh desk.
+Set one shared limit across supervisor and workers. In a
+BaseCallbackHandler with raise_error = True, reserve each model start
+under a lock before it runs. Allow one; stop the next with a plain alert.
+Print allowed starts, stop reason and the final task list. Count model
+invocations separately from provider retries. Distinguish quota errors.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Run and check** Look for one allowed model start followed by a stop alert. Open the capped run’s task list at the printed path and confirm it still contains only “Book rehearsal room.”
+**Run and check** You want to see **one allowed start**, a **budget alert**, and **only the original task**. Here an unfinished task is the expected result. If the provider rate-limits you before the budget is reached, mark the stop test unverified.
 
-**Choose a model** · Suppose you try a cheaper model for the notes specialist. On the same sample desk, what follow-up must it still extract correctly? What cost and wait time would justify switching?
+**Finish here.** You have seen the output of a completed task, the time and calls it took, and the alert from a deliberately stopped task.
 
-### Make the leadership call
-
-Fill in these four lines for your team:
-
-- **Business case & pilot decision:** We would pilot *[single assistant / multi-agent team / neither yet]* because ___.
-- **Owner & monitoring:** ___ owns this agent, reviews failed traces and **sampled passing runs** weekly, watches call-limit **alerts**, and turns real failures into repeatable tests.
-- **Rollout, versioning & rollback:** Version the spec (`SPEC.md`) and model choices before starting with ___ (initial pilot group). Pause new writes or roll back to the previous version if ___.
-- **Safety boundary:** Actions that stay human-approved: ___.
+**Instructor note** · Connect these observations to Saturday’s launch checklist. Before a real rollout, a named owner records prompt and model versions, reviews failed and sampled successful traces, and rehearses pausing writes or restoring a previous version. Repeated runs and human rework costs supply the evidence for a business case.
 
 ---
 
 ## Troubleshooting
 
 - **If you get stuck:** Return to your coding agent’s chat and paste:
-  > I’m at Step ___. I expected ___. I saw ___. Check the actual run, fix the issue, and print the command I should run next.
+  > I’m at prompt ___. I expected ___. I saw ___. Check the actual run, fix the issue, and print the command I should run next.
   *(Never paste API keys into chat.)*
 - **If you see “too many requests” (rate limit):** Check **`desk/todo-list.md`** first—the task may already have been added before the final reply. Follow the service’s retry time. Retry only unfinished work. If your group shares a key, take turns or watch the instructor share a completed handoff trace on screen. Instructors can save a successful trace before class for this purpose.
-- **If Python 3.12, Langfuse, or installs are blocked:** If Python 3.12 is missing, ask your coding agent to set up Python 3.12. If Langfuse isn’t ready yet, ask your coding agent to continue with local terminal summaries so you stay with the group. If package installs are blocked on a corporate laptop, pair with a neighbor and make the approval and pilot decisions together.
+- **If Python 3.12, Langfuse, or installs are blocked:** If Python 3.12 is missing, ask your coding agent to set up Python 3.12. If Langfuse isn’t ready yet, ask your coding agent to continue with local terminal summaries so you stay with the group. If package installs are blocked on a corporate laptop, pair with a neighbor and follow the same inputs on their screen.
 
 ## Optional advanced labs
 
-The workshop ends with your pilot decision. For extra practice, choose one lab. Paste its **Build** prompt or prompts into the coding chat after Step 4. Each lab starts from your working team on a fresh copy of the sample desk.
+The core workshop ends after the stop alert. The following exercises are for extra practice. Paste its **Build** prompt or prompts into the coding chat after Phase 4. Each lab starts from your working team on a fresh copy of the sample desk.
 
 ### A · Can a reviewer catch a wrong deletion?
 
@@ -430,7 +431,7 @@ the user request, the proposed deletion and the task title. It must
 flag a mismatch. Allow at most two reviews per request, enforced in
 code. Block unresolved proposals. Keep human approval on delete_task.
 Run two fixtures: a deliberately mismatched proposal, then a matching
-proposal. Pause at the real approval question so I can choose Deny.
+proposal. Pause at the real approval question so I can type n.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
@@ -448,7 +449,7 @@ and result in each trace. Keep the candidate on a test desk only.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Pause and check** Find the candidate run that missed the follow-up. Which release would you keep for the pilot?
+**Pause and check** Find the candidate run that missed the follow-up. Find the stable run and verify that it saved the expected task.
 
 **Build · Rehearse recovery** — paste this next.
 
@@ -461,4 +462,4 @@ repeatable check with the expected task and show its result.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Check** During the pause, reading succeeds and the task count stays fixed. After rollback, verify the stable release in the trace and exactly one correct follow-up in the list. Name who would have authority to pause a real pilot.
+**Check** During the pause, reading succeeds and the task count stays fixed. After rollback, verify the stable release in the trace and exactly one correct follow-up in the list.

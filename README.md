@@ -1,21 +1,22 @@
 # Week 7 Build Hours · From Meeting Notes to a To-Do List
 
-Can an AI team turn a meeting decision into a task—and who gets the final say when it wants to delete one? In this hands-on workshop, you direct your AI coding agent to build a working **Desk Assistant** from an empty folder, test its safety boundaries, and decide whether it is worth piloting.
+Can an AI team turn a meeting decision into a task—and who gets the final say when it wants to delete one? In this hands-on workshop, you direct your AI coding agent to build a working **Desk Assistant** from an empty folder, test its safety boundaries, and compare two runs on the same task.
 
-> **No coding required.** Your coding agent builds the software and gives you a command to run in your own terminal. You give the desk assistant everyday requests, watch how it delegates, make the approval call, and make the launch decision.
+> **No coding required.** Your coding agent builds the software and gives you a command to run in your own terminal. You give the desk assistant everyday requests, watch how it delegates, deny a sample deletion, and check the results.
 
 ## What You Will Build
 
-![Four steps from one assistant to a pilot decision](assets/phase-progression.png)
+![Workshop roadmap from setup to the stop alert](assets/phase-progression.png)
 
-## Your Four-Step Journey
+## Workshop phases
 
-| Step | What you build | What you see and decide |
+| Phase | What you build | What to check |
 |---|---|---|
+| **0 · Setup** | A private workspace, meeting note and task list | Open the desk files and find the first task |
 | **1 · One assistant** | A single assistant that reads notes and adds tasks | Your task appears in the list and its trace appears in Langfuse |
 | **2 · A working team** | A supervisor with one task subagent, then a second subagent that reads notes | Follow a note through a read-then-write pipeline, then compare serial and parallel reads |
 | **3 · Human approval** | A note length limit + a human approval gate on deletions | Deny a deletion and confirm the original task stays untouched |
-| **4 · Pilot decision** | A fair side-by-side run (one assistant vs. team) + a hard call limit | Compare accuracy, calls, time, and cost—then decide whether to pilot |
+| **4 · Compare and stop** | A fair side-by-side run (one assistant vs. team) + a hard call limit | Find the saved task in each list, then confirm the capped run stops with an alert |
 
 ## What You Need
 
@@ -25,6 +26,6 @@ Can an AI team turn a meeting decision into a task—and who gets the final say 
 
 ## Start Here
 
-Open **[GUIDE.md](GUIDE.md)** beside your code editor and begin at **Before class · Set up your desk**.
+Open [Phase 0 · Setup](GUIDE.md#phase-0--setup) beside your code editor. Paste one numbered Build prompt, run its command, and check the result before pasting the next.
 
-After your pilot decision, try an [optional advanced lab](GUIDE.md#optional-advanced-labs) on reviewing a deletion or rehearsing a rollback.
+After the stop alert, try an [optional advanced lab](GUIDE.md#optional-advanced-labs) on reviewing a deletion or rehearsing a rollback.
