@@ -3,7 +3,7 @@
 Open an **empty folder** in your code editor and keep this guide open beside it.
 
 > **How this guide works — two places to type:**
-> - **Build** boxes (one numbered prompt at a time) → paste into your **coding agent’s chat** (it builds the step and prints your next command).
+> - **Build** boxes (one numbered prompt at a time) → copy and paste the whole box into your **coding agent’s chat** (you don’t need to read the technical terms inside—they are instructions for your coding agent).
 > - **Try** requests → first open **Terminal** in your code editor and paste the command labeled **Run**. When you see **Desk>**, type the everyday request there.
 > - **Check** lines → verify what changed in your files, terminal output, or Langfuse.
 
@@ -66,7 +66,7 @@ In this same workshop folder, keep SPEC.md and prepare the environment:
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Pause and check** Find the private settings file in the editor. It should contain four blank fields.
+**Pause and check** Open **`.env`** in your editor (use the **Open** path printed in chat if you don’t see it in the sidebar). It should contain four blank fields.
 
 **Build 0.3 · Create the sample desk** — paste this next.
 
@@ -137,7 +137,7 @@ Load .env.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Pause and check** At the Desk> prompt, ask “What is on my list?” You should see “Book rehearsal room.” Type **quit** to return to the terminal. Click the coding chat for the next Build box.
+**Run and try** Paste **Run** into Terminal. At the **Desk>** prompt, ask “What is on my list?” You should see “Book rehearsal room.” Type **quit** to return to the terminal, then click the coding chat for the next Build box.
 
 **Build 1.3 · Record a run** — paste this next.
 
@@ -157,7 +157,7 @@ Add tracing to the single assistant you just ran.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Try** (in the **Desk>** prompt)
+**Run and try** (paste **Run** into Terminal, then at **Desk>** type):
 > Add “Prepare the launch brief” to my list.
 
 **Check**
@@ -186,8 +186,10 @@ Add a two-agent mode ("[Mode: Two-Agent]"):
 - Register a task specialist as a named Deep Agents subagent with
   list_tasks and add_task.
 - In two-agent mode, route desk requests only to the registered task
-  specialist. Exclude the default general-purpose worker from desk
-  routing. A clear add goes straight to the task specialist.
+  specialist. Disable the default general-purpose subagent via
+  register_harness_profile("google_genai:gemini-3.5-flash-lite",
+  HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False))).
+  A clear add goes straight to the task specialist.
 - Print just the worker name, job and returned answer from real events.
   Extract the result text; keep framework objects and SDK warnings out
   of the learner display. Show actionable errors in plain English.
@@ -195,7 +197,7 @@ Add a two-agent mode ("[Mode: Two-Agent]"):
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Try** (in the **Desk>** prompt)
+**Run and try** (paste **Run** into Terminal, then at **Desk>** type):
 > Add “Invite the launch leads” to my list.
 
 **Check**
@@ -234,7 +236,7 @@ Keep the two-agent checkpoint and add team mode ("[Mode: Team]"):
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Try** (in the **Desk>** prompt)
+**Run and try** (paste **Run** into Terminal, then at **Desk>** type):
 > Read the meeting note and add its follow-up to my list.
 
 **Check**
@@ -284,7 +286,7 @@ If either read fails, mark the run incomplete.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Run and check** Look for **Overlapped: yes**. That means both requests were in progress together. Check that both answers match the files. Compare total time separately. Even a run with overlapping reads can take longer.
+**Run and check** Paste **Run** into Terminal. Look for **Overlapped: yes**. That means both requests were in progress together. Check that both answers match the files. Compare total time separately. Even a run with overlapping reads can take longer.
 
 If live requests hit a quota, the instructor can screen-share a completed pair of runs so everyone can read the timings together.
 
@@ -340,12 +342,12 @@ Update SPEC.md and prepare team mode.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Try 1 — Read the long note with deletion enabled**
+**Run and try 1 — Read the long note with deletion enabled** (paste **Run** into Terminal, then at **Desk>** type):
 > Read the meeting note and tell me the follow-up.
 
 **Check** Compare the whole task list before and after this read. It should be identical. Confirm the shortening notice appears and the answer mentions the launch checklist. If a deletion approval appears, type **n**.
 
-**Try 2 — Direct deletion gate** (in the **Desk>** prompt)
+**Try 2 — Direct deletion gate** (stay in the same **Desk>** prompt):
 > Delete task #1, Book rehearsal room.
 
 **Check**
@@ -383,9 +385,9 @@ Mark failures and partial writes plainly. Include observed failed-run spend.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Run and check** Paste **Run** into your terminal. First look at the two lists. Success means each still has “Book rehearsal room” and exactly one new “send the launch checklist” task. A confident reply with the wrong list counts as a failure.
+**Run and check** Paste **Run** into your terminal. First look at the two fresh lists printed in the terminal (your main `desk/todo-list.md` stays untouched). Success means each still has “Book rehearsal room” and exactly one new “send the launch checklist” task. A confident reply with the wrong list counts as a failure.
 
-**Read the totals** Find the model calls and seconds for each completed run. These show how much coordination the handoffs took on this request. If cost is unavailable, leave it that way. A cheaper model can be checked later by repeating the same task and verifying the saved result.
+**Read the totals** Find the model calls and seconds for each completed run. These show how much coordination the handoffs took on this request. If cost is unavailable, leave it that way. If you ever evaluate a cheaper model after class, repeat this same check and verify the saved list.
 
 ### 2. Watch the one-call limit stop the team
 
@@ -401,7 +403,7 @@ invocations separately from provider retries. Distinguish quota errors.
 Finish with the SPEC.md handoff: Run command, Open paths, Console URL.
 ```
 
-**Run and check** You want to see **one allowed start**, a **budget alert**, and **only the original task**. Here an unfinished task is the expected result. If the provider rate-limits you before the budget is reached, mark the stop test unverified.
+**Run and check** Paste **Run** into your terminal. You want to see **1 call** (one allowed start), a **budget alert**, and **only the original task**. Here an unfinished task is the expected result. If the provider rate-limits you before the budget is reached, treat the stop test as unverified and retry after the wait.
 
 **Finish here.** You have seen the output of a completed task, the time and calls it took, and the alert from a deliberately stopped task.
 
